@@ -18,7 +18,7 @@
 | `SQLIVE_POOL_MAX_DB` | 否（有默认）| Render 配置为 50；本地 `application.yml` 默认为 500 |
 | `JAVA_TOOL_OPTIONS` | 否（render.yaml 已配）| `-Xmx384m -Xms128m -XX:MaxMetaspaceSize=128m -XX:+UseSerialGC`——free tier 512MB JVM 限制（commit `edba435`）|
 
-**Docker 构建**：多阶段 `Dockerfile`——前端 `node:22-alpine` 用 pnpm 构建 dist → 后端 `eclipse-temurin:25-jdk` 将 dist 拷入 Spring Boot static resources → 运行时 `eclipse-temurin:25-jre`。本地、CI 和 Docker 统一使用 Gradle wrapper 9.2.1，Docker 执行 `./gradlew bootJar --no-daemon -x test`；此构建步骤跳过测试，测试范围见 [TESTING.md](TESTING.md)。
+**Docker 构建**：多阶段 `Dockerfile`——前端 `node:22-bookworm-slim` 用 pnpm 构建 dist → 后端 `eclipse-temurin:25-jdk` 将 dist 拷入 Spring Boot static resources → 运行时 `eclipse-temurin:25-jre`。前端类型检查使用的 `typescript-native-bridge` 需要 glibc，不支持 Alpine 的 musl；CI 用 `docker build --target frontend .` 验证这一构建阶段。本地、CI 和 Docker 统一使用 Gradle wrapper 9.2.1，Docker 执行 `./gradlew bootJar --no-daemon -x test`；此构建步骤跳过测试，测试范围见 [TESTING.md](TESTING.md)。
 
 ```bash
 docker build -t sqlive .

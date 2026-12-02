@@ -1,5 +1,5 @@
 # Stage 1: Build frontend
-FROM node:22-alpine AS frontend
+FROM node:22-bookworm-slim AS frontend
 WORKDIR /app/frontend
 COPY sqlive-frontend/package.json sqlive-frontend/pnpm-lock.yaml sqlive-frontend/pnpm-workspace.yaml ./
 RUN corepack enable && pnpm install --frozen-lockfile
