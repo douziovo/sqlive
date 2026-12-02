@@ -6,27 +6,22 @@ test.describe('Error Handling', () => {
         await expect(page.locator('#table-departments')).toBeVisible({ timeout: 15_000 })
     })
 
-    test('shows error for invalid SQL syntax', async ({ page, sqlEditor }) => {
-        // Replace with invalid SQL
+    test('shows the SQL syntax error when hovering over the marked line', async ({
+        page,
+        sqlEditor
+    }) => {
         const responsePromise = page.waitForResponse((r) => r.url().includes('/api/execute'), {
             timeout: 10_000
         })
         await sqlEditor.replaceAll('SELECT * FORM departments;')
         await responsePromise
 
-        // Monaco should show error markers (red squiggly underlines)
-        const errorMarkers = page.locator('.squiggly-error, .monaco-editor .cdr')
-        const errorVisible = await errorMarkers
-            .first()
-            .isVisible()
-            .catch(() => false)
-
-        // Check for execution error state - the metadata bar may show error
-        // Or Monaco decorations appear
-        if (!errorVisible) {
-            // Even if we can't see markers, the app shouldn't crash
-            await expect(page.locator('.monaco-editor')).toBeVisible()
-        }
+        const editor = page.locator('.monaco-editor')
+        await expect(editor.locator('.squiggly-error')).toBeVisible()
+        await editor.locator('.view-line').getByText('SELECT', { exact: true }).hover()
+        await expect(
+            editor.locator('.monaco-hover').getByText(/near "FORM": syntax error/)
+        ).toBeVisible()
     })
 
     test('reports correct line number for syntax error', async ({ page, sqlEditor }) => {

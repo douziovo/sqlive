@@ -1,5 +1,6 @@
 import { useTimeoutFn } from '@vueuse/core'
 import 'monaco-editor/features/contextmenu/register'
+import 'monaco-editor/features/hover/register'
 import * as monaco from 'monaco-editor/editor/editor.api'
 // oxlint-disable-next-line import/default -- Vite's ?worker transform provides the default constructor.
 import editorWorker from 'monaco-editor/editor/editor.worker?worker'
