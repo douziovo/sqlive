@@ -20,7 +20,7 @@ test.describe('Error Handling', () => {
         await expect(editor.locator('.squiggly-error')).toBeVisible()
         await editor.locator('.view-line').getByText('SELECT', { exact: true }).hover()
         await expect(
-            editor.locator('.monaco-hover').getByText(/near "FORM": syntax error/)
+            editor.locator('.monaco-hover').getByText(/near "FORM": syntax error/u)
         ).toBeVisible()
     })
 
